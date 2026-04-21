@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Owner Dashboard - Safar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+}
+
+nav{
+    background:#111;
+    color:white;
+    padding:15px 50px;
+    display:flex;
+    justify-content:space-between;
+}
+
+nav h2{
+    color:orange;
+}
+
+.container{
+    padding:40px 60px;
+}
+
+.section{
+    margin-bottom:40px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin-bottom:15px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+button{
+    padding:6px 12px;
+    margin-right:10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.accept{
+    background:green;
+    color:white;
+}
+
+.reject{
+    background:red;
+    color:white;
+}
+
+.property-list{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <h2>Owner Dashboard</h2>
+    <button onclick="logout()">Logout</button>
+</nav>
+
+<div class="container">
+
+    <!-- Owner Properties -->
+    <div class="section">
+        <h3>Your Properties</h3>
+        <div id="propertyList" class="property-list"></div>
+    </div>
+
+    <!-- Bargain Requests -->
+    <div class="section">
+        <h3>Bargain Requests</h3>
+        <div id="requestsContainer"></div>
+    </div>
+
+</div>
+
+<script>
+
+/* 🔐 Protect Page */
+const currentUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+if(!currentUser || currentUser.role !== "owner"){
+    window.location.href = "login.html";
+}
+
+/* Sample Owner Properties (Based on Email) */
+const allProperties = [
+    {name:"Himalayan Eco Lodge", owner:"owner1@gmail.com"},
+    {name:"Snow View Resort", owner:"owner1@gmail.com"},
+    {name:"Forest View Resort", owner:"owner1@gmail.com"},
+    {name:"Mountain Bliss Stay", owner:"owner2@gmail.com"},
+    {name:"Hotel Pacific", owner:"owner2@gmail.com"}
+];
+
+/* Show Only His Properties */
+const myProperties = allProperties.filter(
+    p => p.owner === currentUser.email
+);
+
+const propertyListDiv = document.getElementById("propertyList");
+
+if(myProperties.length === 0){
+    propertyListDiv.innerHTML = "No properties listed.";
+}else{
+    myProperties.forEach(p=>{
+        propertyListDiv.innerHTML += `<p>• ${p.name}</p>`;
+    });
+}
+
+/* Show Only His Booking Requests */
+let requests = JSON.parse(localStorage.getItem("bookingRequests")) || [];
+const container = document.getElementById("requestsContainer");
+
+function displayRequests(){
+
+    container.innerHTML = "";
+
+    const ownerRequests = requests.filter(
+        req => req.owner === currentUser.email
+    );
+
+    if(ownerRequests.length === 0){
+        container.innerHTML = "<p>No bargain requests yet.</p>";
+        return;
+    }
+
+    ownerRequests.forEach((req, index)=>{
+        container.innerHTML += `
+            <div class="card">
+                <h4>${req.propertyName}</h4>
+                <p>Original Price: ₹${req.originalPrice}</p>
+                <p>Offered Price: ₹${req.offeredPrice}</p>
+                <p>Dates: ${req.checkin} to ${req.checkout}</p>
+                <p>Status: <strong>${req.status}</strong></p>
+
+                ${req.status === "Pending" ? `
+    <button class="accept" onclick="updateStatus(${req.id}, 'Accepted')">Accept</button>
+    <button class="reject" onclick="updateStatus(${req.id}, 'Rejected')">Reject</button>
+` : ""}
+            </div>
+        `;
+    });
+}
+
+function updateStatus(id, status){
+
+    let requests = JSON.parse(localStorage.getItem("bookingRequests")) || [];
+
+    requests = requests.map(req => {
+        if(req.id === id){
+            req.status = status;
+        }
+        return req;
+    });
+
+    localStorage.setItem("bookingRequests", JSON.stringify(requests));
+
+    displayRequests();
+}
+function logout(){
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+}
+
+displayRequests();
+
+</script>
+
+</body>
+</html>
+

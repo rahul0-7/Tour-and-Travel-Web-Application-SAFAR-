@@ -1,0 +1,109 @@
+body{
+    margin:0;
+    font-family:Arial;
+}
+
+/* ===== NAVBAR ===== */
+
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#111;
+    color:white;
+    padding:10px 30px;
+}
+
+.nav-left{
+    display:flex;
+    align-items:center;
+}
+
+.nav-logo{
+    width:50px;
+    margin-right:10px;
+}
+
+nav ul{
+    list-style:none;
+    display:flex;
+}
+
+nav ul li{
+    margin:0 15px;
+}
+
+nav ul li a{
+    color:white;
+    text-decoration:none;
+}
+
+/* ===== HERO ===== */
+
+.hero{
+    height:90vh;
+    background:url("bg.jpg") center/cover no-repeat;
+    color:white;
+    text-align:center;
+    padding-top:150px;
+}
+
+.hero h1{
+    font-size:50px;
+}
+
+.hero button{
+    padding:12px 25px;
+    font-size:18px;
+    background:orange;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+/* ===== EXPLORE ===== */
+
+.explore{
+    text-align:center;
+    padding:50px;
+}
+
+.city-container{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+}
+
+.city{
+    background:#f4f4f4;
+    padding:30px;
+    width:200px;
+    border-radius:10px;
+    box-shadow:0 0 10px gray;
+}
+
+/* ===== REVIEWS ===== */
+
+.reviews{
+    background:#eee;
+    text-align:center;
+    padding:50px;
+}
+
+.review-box{
+    background:white;
+    margin:20px auto;
+    width:60%;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 8px gray;
+}
+
+/* ===== FOOTER ===== */
+
+footer{
+    background:#111;
+    color:white;
+    text-align:center;
+    padding:20px;
+}

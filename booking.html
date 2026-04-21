@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Book Property - Safar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+}
+
+/* NAV */
+nav{
+    background:#111;
+    color:white;
+    padding:15px 50px;
+    display:flex;
+    justify-content:space-between;
+}
+
+nav h2{
+    color:orange;
+}
+
+/* CONTAINER */
+.container{
+    padding:40px 60px;
+    display:flex;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+/* PROPERTY PREVIEW */
+.property-preview{
+    flex:1;
+    min-width:300px;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.property-preview img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.price{
+    color:green;
+    font-weight:bold;
+    margin:10px 0;
+}
+
+/* BOOKING FORM */
+.booking-form{
+    flex:1;
+    min-width:300px;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+button{
+    padding:10px 20px;
+    background:orange;
+    border:none;
+    color:white;
+    cursor:pointer;
+    border-radius:5px;
+    margin-top:10px;
+}
+
+button:hover{
+    background:darkorange;
+}
+
+.success{
+    color:green;
+    margin-top:10px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <h2>Safar Booking</h2>
+    <button onclick="goBack()">Back</button>
+</nav>
+
+<div class="container">
+
+    <!-- PROPERTY INFO -->
+    <div class="property-preview">
+        <img id="propertyImage">
+        <h3 id="propertyName"></h3>
+        <p class="price">₹<span id="propertyPrice"></span> per night</p>
+    </div>
+
+    <!-- BOOKING FORM -->
+    <div class="booking-form">
+        <h3>Book Your Stay</h3>
+
+        <label>Check-in Date</label>
+        <input type="date" id="checkin">
+
+        <label>Check-out Date</label>
+        <input type="date" id="checkout">
+
+        <label>Guests</label>
+        <input type="number" id="guests" min="1" value="1">
+
+        <hr style="margin:15px 0;">
+
+        <h3>Bargain With Owner 💬</h3>
+        <label>Offer Your Price (₹ per night)</label>
+        <input type="number" id="offerPrice" placeholder="Enter your offer">
+
+        <button onclick="submitBooking()">Confirm Booking</button>
+
+        <p id="message" class="success"></p>
+    </div>
+
+</div>
+
+<script>
+
+/* Protect Page */
+if(!localStorage.getItem("loggedInUser")){
+    window.location.href = "login.html";
+}
+
+const property = JSON.parse(localStorage.getItem("selectedProperty"));
+
+document.getElementById("propertyImage").src = property.image;
+document.getElementById("propertyName").innerText = property.name;
+document.getElementById("propertyPrice").innerText = property.price;
+
+function submitBooking(){
+
+    const offer = document.getElementById("offerPrice").value;
+    const checkin = document.getElementById("checkin").value;
+    const checkout = document.getElementById("checkout").value;
+    const guests = document.getElementById("guests").value;
+
+    if(!checkin || !checkout){
+        alert("Select dates!");
+        return;
+    }
+
+    const currentUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    const bookingData = {
+        id: Date.now(),
+        userEmail: currentUser.email,
+        propertyName: property.name,
+        originalPrice: property.price,
+        offeredPrice: offer ? offer : property.price,
+        owner: property.owner,
+        checkin,
+        checkout,
+        guests,
+        status: "Pending"
+    };
+
+    let requests = JSON.parse(localStorage.getItem("bookingRequests")) || [];
+    requests.push(bookingData);
+    localStorage.setItem("bookingRequests", JSON.stringify(requests));
+
+    document.getElementById("message").innerText =
+        "Request sent to owner!";
+}
+
+function goBack(){
+    window.location.href = "properties.html";
+}
+
+</script>
+
+</body>
+</html>
+

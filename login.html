@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Safar - Login & Signup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:url('home.webp') no-repeat center center/cover;
+        }
+
+        .container{
+            width:350px;
+            background:rgba(0,0,0,0.8);
+            padding:40px;
+            border-radius:10px;
+            color:white;
+            box-shadow:0 0 15px rgba(0,0,0,0.5);
+        }
+
+        h2{
+            text-align:center;
+            margin-bottom:20px;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin:10px 0;
+            border:none;
+            border-radius:5px;
+        }
+
+        button{
+            width:100%;
+            padding:10px;
+            background:orange;
+            border:none;
+            color:white;
+            font-weight:bold;
+            cursor:pointer;
+            border-radius:5px;
+            margin-top:10px;
+        }
+
+        button:hover{
+            background:darkorange;
+        }
+
+        .toggle{
+            text-align:center;
+            margin-top:15px;
+            cursor:pointer;
+            color:orange;
+        }
+
+        .hidden{
+            display:none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+        <h2>Login</h2>
+        <input type="email" id="loginEmail" placeholder="Enter Email" required>
+        <input type="password" id="loginPassword" placeholder="Enter Password" required>
+        <button onclick="login()">Login</button>
+        <div class="toggle" onclick="showSignup()">Don't have an account? Sign Up</div>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" class="hidden">
+        <h2>Sign Up</h2>
+        <input type="text" id="signupName" placeholder="Full Name" required>
+        <input type="email" id="signupEmail" placeholder="Email" required>
+        <input type="password" id="signupPassword" placeholder="Password" required>
+        <button onclick="signup()">Create Account</button>
+        <div class="toggle" onclick="showLogin()">Already have an account? Login</div>
+    </div>
+
+</div>
+
+<script>
+
+
+
+const role = localStorage.getItem("loginRole") || "user";
+
+function showSignup(){
+    document.getElementById("loginForm").classList.add("hidden");
+    document.getElementById("signupForm").classList.remove("hidden");
+}
+
+function showLogin(){
+    document.getElementById("signupForm").classList.add("hidden");
+    document.getElementById("loginForm").classList.remove("hidden");
+}
+
+function signup(){
+
+    const name = document.getElementById("signupName").value;
+    const email = document.getElementById("signupEmail").value;
+    const password = document.getElementById("signupPassword").value;
+
+    const role = localStorage.getItem("loginRole") || "user";
+
+    if(name === "" || email === "" || password === ""){
+        alert("Please fill all fields!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("safarUsers")) || [];
+
+    const userExists = users.find(user => user.email === email);
+
+    if(userExists){
+        alert("User already exists!");
+        return;
+    }
+
+    users.push({
+        name: name,
+        email: email,
+        password: password,
+        role: role
+    });
+
+    localStorage.setItem("safarUsers", JSON.stringify(users));
+
+    alert("Account created successfully!");
+    showLogin();
+}
+function login(){
+
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    let users = JSON.parse(localStorage.getItem("safarUsers")) || [];
+
+    const user = users.find(u => u.email === email && u.password === password);
+
+    if(!user){
+        alert("Invalid email or password!");
+        return;
+    }
+
+    localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+    if(user.role === "owner"){
+        window.location.href = "owner.html";
+    }else{
+        window.location.href = "explore.html";
+    }
+}
+
+</script>
+
+
+
+</body>
+</html>
